@@ -99,7 +99,7 @@ def test_no_third_party_assets(root):
 
 def load_denylist():
     import os, pathlib, pytest
-    p = pathlib.Path(os.environ.get("PRIVACY_DENYLIST", "/home/thesriz/Projects/portfolio-design/privacy-denylist.txt"))
+    p = pathlib.Path(os.environ.get("PRIVACY_DENYLIST", "/home/thesriz/Projects/website/portfolio-design/privacy-denylist.txt"))
     if not p.is_file():
         pytest.skip("privacy denylist not available on this machine")
     return [l.strip() for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
