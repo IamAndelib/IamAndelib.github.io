@@ -149,8 +149,12 @@ async function refreshStars(){try{var cards=$$('.card[data-repo]'),raw=sget('gh-
           if(!r.ok)return;var j=await r.json();if(j&&typeof j.stargazers_count==='number')map[repo]=j.stargazers_count}catch(e){/* keep baked */}}));
       sset('gh-stars',JSON.stringify(map))/* {} when rate-limited/offline: no retry this session */}
     var total=0;cards.forEach(function(c){var n=map[c.getAttribute('data-repo')],b=$('[data-stars]',c);
-      if(b&&typeof n==='number'&&n>0)b.textContent=n;total+=b?(parseInt(b.textContent,10)||0):0});
+      if(b&&typeof n==='number'&&n>0){b.textContent=n;b.nextSibling.textContent=n===1?' star':' stars'}total+=b?(parseInt(b.textContent,10)||0):0});
     var t=$('#star-total');if(t&&total>0)t.textContent=total}catch(e){/* keep baked numbers */}}
+async function refreshKde(){try{var b=$('[data-kde-merged]'),n=parseInt(sget('kde-merged'),10);if(!b)return;
+    if(!(n>0)){var r=await fetch('https://invent.kde.org/api/v4/merge_requests?author_username=iamandelib&scope=all&state=merged&per_page=1');if(!r.ok)return;
+      n=parseInt(r.headers.get('X-Total'),10);if(!(n>0))return;sset('kde-merged',String(n))}
+    if(n>parseInt(b.textContent,10))b.textContent=n}catch(e){/* keep baked number */}}
 async function refreshArticles(){try{var raw=sget('devto'),arr;
     if(raw){arr=JSON.parse(raw)}else{var r=await fetch('https://dev.to/api/articles?username=better_call_sriz&per_page=6');if(!r.ok)throw new Error('devto '+r.status);arr=await r.json();
       if(!Array.isArray(arr)||!arr.length)throw new Error('empty');sset('devto',JSON.stringify(arr))}
@@ -162,5 +166,5 @@ async function refreshArticles(){try{var raw=sget('devto'),arr;
 
 /* ---- init ---- */
 setSkin(d.getAttribute('data-skin'),false);
-refreshStars();refreshArticles();
+refreshStars();refreshKde();refreshArticles();
 })();

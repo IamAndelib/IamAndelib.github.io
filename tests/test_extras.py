@@ -75,3 +75,4 @@ def test_live_refresh_endpoints(root):
     assert "users/IamAndelib/repos" not in js
     assert "https://api.github.com/repos/IamAndelib/" in js
     assert "refreshStars" in js and "refreshArticles" in js
+    assert "refreshKde" in js and "https://invent.kde.org/api/v4/merge_requests?author_username=iamandelib" in js

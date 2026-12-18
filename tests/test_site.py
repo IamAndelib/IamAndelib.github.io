@@ -121,7 +121,7 @@ def test_privacy(root):
 
 def test_content_without_js(root):
     html = read(root, "index.html")
-    needed = ["Tally", "Tessera", "KPeek", "Rise 360", "13,000", "Coleoptera", "Shannon",
+    needed = ["Tally", "Tessera", "Rise 360", "13,000", "Coleoptera", "Shannon",
               "Kdenlive", "DaVinci Resolve", "IELTS", "Daedalus English Academy",
               "Senior IELTS Instructor", "Ouroboros", "cosmic puzzle",
               "https://www.royalroad.com/fiction/163082/ouroboros",
@@ -138,6 +138,8 @@ def test_project_names(root):
     html = read(root, "index.html")
     names = re.findall(r'<article class="card" data-repo="[^"]+">\s*<div class="card-top"><h3><a [^>]*>([^<]+)</a>', html)
     assert len(names) == 7, names
+    assert "Simple Desktop Indicator" in names and "KPeek" not in html
+    assert "<b>7</b> projects" in html
     for n in names:
         assert n in html
 
@@ -168,3 +170,30 @@ def test_skins_defined(root):
         # the demo's token names are --bg / --fg (values are what is binding)
         assert re.search(r"--bg:", m.group(1)) and re.search(r"--fg:", m.group(1)), skin
     assert "prefers-color-scheme: light" in css
+
+
+def kde_block(root):
+    projects = read(root, "index.html").split('id="projects"')[1].split('id="work"')[0]
+    assert projects.count('id="kde"') == 1
+    return projects.split('id="kde"')[1].split("</ul>")[0]
+
+
+def test_kde_block(root):
+    block = kde_block(root)
+    assert int(re.search(r"<b data-kde-merged>(\d+)</b>", block).group(1)) >= 18
+    links = re.findall(r'href="https://invent\.kde\.org/(?:plasma|frameworks)/[\w-]+/-/merge_requests/\d+"', block)
+    assert len(links) == len(set(links)) == 6, links
+
+
+def test_kde_mentioned_up_front(root):
+    html = read(root, "index.html")
+    intro = html.split('<div class="intro">')[1].split("</div>")[0]
+    assert "contribute fixes to Plasma itself" in intro
+    assert len(re.findall(r'content="[^"]*KDE contributor', html)) == 3
+
+
+def test_download_total_matches_cards(root):
+    html = read(root, "index.html")
+    total = int(re.search(r"<b>([\d,]+)</b> downloads</span></p>\s*<div class=\"cards\">", html).group(1).replace(",", ""))
+    cards = html.split('<div class="cards">')[1].split('class="sub"')[0]
+    assert total == sum(int(n.replace(",", "")) for n in re.findall(r"↓ <b>([\d,]+)</b>", cards))
