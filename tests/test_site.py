@@ -121,7 +121,7 @@ def test_privacy(root):
 
 def test_content_without_js(root):
     html = read(root, "index.html")
-    needed = ["Tally", "Tessera", "Rise 360", "13,000", "Coleoptera", "Shannon",
+    needed = ["Tally", "Rise 360", "13,000", "Coleoptera", "Shannon",
               "Kdenlive", "DaVinci Resolve", "IELTS", "Daedalus English Academy",
               "Senior IELTS Instructor", "Ouroboros", "cosmic puzzle",
               "https://www.royalroad.com/fiction/163082/ouroboros",
@@ -137,9 +137,9 @@ def test_content_without_js(root):
 def test_project_names(root):
     html = read(root, "index.html")
     names = re.findall(r'<article class="card" data-repo="[^"]+">\s*<div class="card-top"><h3><a [^>]*>([^<]+)</a>', html)
-    assert len(names) == 7, names
-    assert "Simple Desktop Indicator" in names and "KPeek" not in html
-    assert "<b>7</b> projects" in html
+    assert len(names) == 6, names
+    assert "Simple Desktop Indicator" in names and "KPeek" not in html and "Tessera" not in html
+    assert "<b>6</b> projects" in html
     for n in names:
         assert n in html
 
